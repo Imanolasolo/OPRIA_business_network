@@ -55,9 +55,39 @@ puede cambiar con `DATABASE_PATH`.
 Configura las variables necesarias en `.env` usando `.env.example` como
 referencia. El registro no envía correos ni requiere verificación: las cuentas
 nuevas quedan pendientes hasta que OPRIA apruebe su acceso. La cuenta
-administrativa inicial solo se crea por el proceso de seed con
-`BOOTSTRAP_ADMIN_EMAIL` y `BOOTSTRAP_ADMIN_PASSWORD`; las cuentas ya existentes
-no se promueven.
+administrativa inicial se crea al iniciar la aplicación o ejecutar el seed si
+se configuran `BOOTSTRAP_ADMIN_EMAIL` y `BOOTSTRAP_ADMIN_PASSWORD`. Las cuentas
+ya existentes no se promueven ni se modifican.
+
+## Despliegue en Streamlit Community Cloud
+
+En la configuración de la aplicación, abre **Settings → Secrets** y añade las
+credenciales en formato TOML, en el nivel raíz (sin encabezado de sección):
+
+```toml
+BOOTSTRAP_ADMIN_EMAIL = "admin@example.com"
+BOOTSTRAP_ADMIN_PASSWORD = "sustituir-por-una-contraseña-segura"
+BOOTSTRAP_ADMIN_NAME = "OPRIA Administrator"
+```
+
+El nombre es opcional; la contraseña debe tener al menos 12 caracteres y no
+superar 72 bytes UTF-8. Utiliza credenciales propias y no publiques este archivo
+ni muestres la contraseña en la aplicación. Para pruebas locales puedes usar
+`.streamlit/secrets.toml` dentro de esta carpeta, o seguir utilizando `.env`.
+Los secretos de Streamlit tienen prioridad sobre `.env` para estas tres claves.
+Un archivo local no se sube automáticamente a Cloud: configura los secretos en
+el panel de la aplicación y reiníciala si es necesario.
+
+Al arrancar, la aplicación crea el administrador si aún no existe y permite
+acceder desde **Login**. Si el correo ya pertenece a un usuario sin el rol
+superadmin, no se conceden privilegios y el arranque indicará un error. Cambiar
+los secretos no modifica la contraseña de una cuenta ya creada.
+
+**Importante:** SQLite en Community Cloud usa almacenamiento local no
+garantizado como persistente. Reinicios o redespliegues pueden borrar la base
+de datos y los datos de usuarios; los secretos no son una base de datos ni
+protegen esos datos. Para producción, usa una base de datos externa persistente
+y adapta la aplicación, que actualmente solo admite SQLite.
 
 ## Comprobaciones
 

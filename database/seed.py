@@ -7,6 +7,7 @@
 import os
 import uuid
 import bcrypt
+from collections.abc import Mapping
 
 from config import (
     PASSWORD_MIN_LENGTH,
@@ -129,7 +130,7 @@ def seed_membership_plans() -> int:
 # CREATE INITIAL SUPERADMIN
 # =========================================================
 
-def create_initial_superadmin() -> str:
+def create_initial_superadmin(secrets: Mapping[str, str] | None = None) -> str:
     """
     Creates the initial OPRIA superadmin.
 
@@ -151,30 +152,31 @@ def create_initial_superadmin() -> str:
         A message describing the result.
     """
 
-    email = os.getenv(
-        "BOOTSTRAP_ADMIN_EMAIL",
-        ""
+    secrets = secrets if secrets is not None else {}
+    email = secrets.get(
+        "BOOTSTRAP_ADMIN_EMAIL", os.getenv("BOOTSTRAP_ADMIN_EMAIL", "")
     ).strip().lower()
-
-    password = os.getenv(
-        "BOOTSTRAP_ADMIN_PASSWORD",
-        ""
+    password = secrets.get(
+        "BOOTSTRAP_ADMIN_PASSWORD", os.getenv("BOOTSTRAP_ADMIN_PASSWORD", "")
     )
-
-    full_name = os.getenv(
-        "BOOTSTRAP_ADMIN_NAME",
-        "OPRIA Administrator"
+    full_name = secrets.get(
+        "BOOTSTRAP_ADMIN_NAME", os.getenv("BOOTSTRAP_ADMIN_NAME", "OPRIA Administrator")
     ).strip()
 
     # -----------------------------------------------------
     # Check bootstrap credentials
     # -----------------------------------------------------
 
-    if not email or not password:
+    if not email and not password:
         return (
             "Superadmin not created: "
             "BOOTSTRAP_ADMIN_EMAIL and "
             "BOOTSTRAP_ADMIN_PASSWORD are not configured."
+        )
+
+    if not email or not password:
+        raise ValueError(
+            "Both BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_PASSWORD are required."
         )
 
     if "@" not in email:
@@ -206,6 +208,7 @@ def create_initial_superadmin() -> str:
     # -----------------------------------------------------
 
     with database_connection() as connection:
+        connection.execute("BEGIN IMMEDIATE")
 
         existing_user = connection.execute(
             """

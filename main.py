@@ -2,6 +2,7 @@ import streamlit as st
 
 from config import APP_NAME
 from database.connection import initialize_database, check_database
+from database.seed import create_initial_superadmin
 
 from modules.landing.home import render_landing
 from modules.auth.login import render_login
@@ -35,6 +36,17 @@ st.set_page_config(
 initialize_session()
 initialize_database()
 check_database()
+
+try:
+    bootstrap_secrets = {
+        key: st.secrets[key]
+        for key in ("BOOTSTRAP_ADMIN_EMAIL", "BOOTSTRAP_ADMIN_PASSWORD", "BOOTSTRAP_ADMIN_NAME")
+        if key in st.secrets
+    }
+except FileNotFoundError:
+    bootstrap_secrets = {}
+
+create_initial_superadmin(bootstrap_secrets)
 
 if "current_view" not in st.session_state:
     st.session_state.current_view = "landing"
