@@ -1,0 +1,84 @@
+:root {
+  --opria-red: #E10600;
+  --opria-red-soft: rgba(225, 6, 0, 0.14);
+  --opria-bg: #0A0A0B;
+  --opria-surface: #141416;
+  --opria-border: #26262B;
+  --opria-muted: #9A9AA2;
+}
+
+#MainMenu, footer { visibility: hidden; }
+
+.block-container { padding-top: 2.2rem; max-width: 1200px; }
+
+h1, h2, h3 { letter-spacing: -0.01em; }
+
+/* Bordered containers act as cards */
+[data-testid="stVerticalBlockBorderWrapper"] {
+  border-color: var(--opria-border) !important;
+  border-radius: 14px !important;
+  background: var(--opria-surface);
+}
+
+/* Buttons */
+.stButton > button, .stFormSubmitButton > button, .stLinkButton > a {
+  border-radius: 10px;
+  border: 1px solid var(--opria-border);
+  font-weight: 600;
+  transition: border-color .15s, background .15s;
+}
+.stButton > button:hover, .stLinkButton > a:hover { border-color: var(--opria-red); color: #fff; }
+.stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primary"] {
+  background: var(--opria-red); border-color: var(--opria-red); color: #fff;
+}
+.stButton > button[kind="primary"]:hover { background: #ff1a0e; }
+
+/* Inputs */
+[data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div {
+  border-radius: 10px !important;
+}
+
+/* Tabs */
+[data-baseweb="tab-list"] { gap: .25rem; border-bottom: 1px solid var(--opria-border); }
+[data-baseweb="tab"] { border-radius: 10px 10px 0 0; padding: .6rem 1rem; }
+[data-baseweb="tab-highlight"] { background-color: var(--opria-red) !important; }
+
+/* Sidebar */
+[data-testid="stSidebar"] { background: #0F0F11; border-right: 1px solid var(--opria-border); }
+[data-testid="stSidebar"] [role="radiogroup"] { gap: .15rem; }
+[data-testid="stSidebar"] [role="radiogroup"] label {
+  padding: .55rem .75rem; border-radius: 10px; width: 100%; cursor: pointer;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label > div:first-child { display: none; }
+[data-testid="stSidebar"] [role="radiogroup"] label:hover { background: var(--opria-surface); }
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+  background: var(--opria-red-soft); box-shadow: inset 3px 0 0 var(--opria-red);
+}
+
+/* Hero (landing / login) */
+.opria-hero, .st-key-landing_hero {
+  background: radial-gradient(900px 300px at 85% -10%, rgba(225,6,0,.28), transparent 60%), #000;
+  border: 1px solid var(--opria-border); border-radius: 20px;
+  padding: 2.8rem 2.4rem; margin-bottom: 1.5rem;
+}
+.opria-hero img, .opria-hero-copy img { height: 64px; margin-bottom: 1.4rem; }
+.opria-hero h1, .opria-hero-copy h1 { font-size: 2.4rem; line-height: 1.15; margin: 0 0 .6rem 0; padding: 0; }
+.opria-hero h1 span, .opria-hero-copy h1 span { color: var(--opria-red); }
+.opria-hero p, .opria-hero-copy p { color: #C9C9CE; font-size: 1.05rem; max-width: 640px; margin: 0; }
+
+/* Page header */
+.opria-page-title { display: flex; align-items: center; gap: .75rem; margin: 0 0 .2rem 0; }
+.opria-page-title .bar { width: 4px; height: 1.9rem; background: var(--opria-red); border-radius: 2px; }
+.opria-page-title h2 { margin: 0; padding: 0; font-size: 1.7rem; }
+.opria-page-sub { color: var(--opria-muted); margin: 0 0 1.2rem 1.1rem; }
+
+/* Stat cards */
+.opria-stat-label { color: var(--opria-muted); font-size: .85rem; margin: 0; }
+.opria-stat-value { font-size: 2rem; font-weight: 700; line-height: 1.1; margin: .15rem 0 0 0; }
+
+/* Chips */
+.opria-chip {
+  display: inline-block; padding: .15rem .65rem; border-radius: 999px; font-size: .78rem;
+  border: 1px solid var(--opria-border); color: #D8D8DC; margin-right: .35rem;
+}
+.opria-chip.red { background: var(--opria-red-soft); border-color: var(--opria-red); color: #ff8a84; }

@@ -1,0 +1,103 @@
+import unittest
+from unittest.mock import MagicMock, call, patch
+
+from modules.components import theme
+from modules.landing import home
+
+
+class LandingHeroTests(unittest.TestCase):
+    def test_video_is_only_added_when_requested(self):
+        streamlit = MagicMock()
+        streamlit.columns.return_value = [MagicMock(), MagicMock()]
+        with patch.object(theme, "st", streamlit), patch.object(
+            theme, "logo_data_uri", return_value="logo"
+        ):
+            theme.render_hero("Bienvenido", "Accede a tu panel.")
+            auth_html = streamlit.markdown.call_args.args[0]
+            streamlit.video.assert_not_called()
+            theme.render_hero(
+                "Conoce OPRIA", "Descubre la red.",
+                video_url="https://youtu.be/PTXg3nBTNIQ",
+            )
+            landing_html = streamlit.markdown.call_args.args[0]
+
+        self.assertIn("Bienvenido", auth_html)
+        self.assertIn("Conoce OPRIA", landing_html)
+        streamlit.video.assert_called_once_with("https://youtu.be/PTXg3nBTNIQ")
+        streamlit.caption.assert_called_once_with("Conoce OPRIA en video")
+
+    def test_landing_passes_the_video_to_the_hero(self):
+        streamlit = MagicMock()
+        streamlit.columns.return_value = [MagicMock() for _ in range(3)]
+        with (
+            patch.object(home, "st", streamlit),
+            patch.object(home, "render_hero") as render_hero,
+            patch.object(home, "render_showcase"),
+            patch.object(home, "render_pdf_download"),
+        ):
+            home.render_landing()
+
+        self.assertEqual(render_hero.call_args.kwargs["video_url"], "https://youtu.be/PTXg3nBTNIQ")
+
+
+class LandingPdfTests(unittest.TestCase):
+    def test_each_expander_downloads_its_matching_pdf(self):
+        expected = {
+            "Oportunidades": "Oportunidades_OPRIA_business_network.pdf",
+            "Desafíos": "Desafíos_OPRIA_business_network.pdf",
+            "Relaciones": "Relaciones_OPRIA_business_network.pdf",
+            "Proyectos con OPRIA": "Proyectos_con_OPRIA_OPRIA_business_network.pdf",
+            "Individual Member": "Individual_Member_OPRIA_business_network.pdf",
+            "Business Partner": "Business_Partner_OPRIA_business_network.pdf",
+            "Organization": "Organization_OPRIA_business_network.pdf",
+        }
+        streamlit = MagicMock()
+        streamlit.columns.return_value = [MagicMock() for _ in range(3)]
+
+        with (
+            patch.object(home, "st", streamlit),
+            patch.object(home, "render_hero"),
+            patch.object(home, "render_showcase"),
+        ):
+            home.render_landing()
+
+        self.assertEqual(streamlit.download_button.call_count, len(expected))
+        self.assertEqual(
+            streamlit.expander.call_args_list,
+            [
+                call(title, icon=f":material/{icon}:")
+                for icon, title, _, _ in home.TOPICS
+            ] + [call("Escaparate", icon=":material/storefront:")] + [
+                call(title, icon=f":material/{icon}:")
+                for icon, title, _, _ in home.ROLES
+            ],
+        )
+        for actual, (title, filename) in zip(
+            streamlit.download_button.call_args_list, expected.items()
+        ):
+            pdf = (home.PDFS_DIR / filename).read_bytes()
+            self.assertTrue(pdf.startswith(b"%PDF-"))
+            self.assertEqual(
+                actual,
+                call(
+                    label=f"Descargar PDF de {title}",
+                    data=pdf,
+                    file_name=filename,
+                    mime="application/pdf",
+                    key=f"download_{filename}",
+                ),
+            )
+
+    def test_missing_pdf_reports_error_without_rendering_download(self):
+        streamlit = MagicMock()
+        with patch.object(home, "st", streamlit), self.assertLogs(
+            home.logger, level="ERROR"
+        ):
+            home.render_pdf_download("Oportunidades", "missing.pdf")
+
+        streamlit.error.assert_called_once()
+        streamlit.download_button.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()

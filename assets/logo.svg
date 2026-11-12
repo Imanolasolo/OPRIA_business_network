@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 80" width="300" height="80">
+  <rect width="300" height="80" rx="14" fill="#000000"/>
+  <path d="M40 14 A26 26 0 0 0 40 66" fill="none" stroke="#FFFFFF" stroke-width="12"/>
+  <path d="M40 14 A26 26 0 0 1 40 66" fill="none" stroke="#E10600" stroke-width="12"/>
+  <text x="84" y="56" font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900" font-size="44" letter-spacing="3" fill="#FFFFFF">OPR<tspan fill="#E10600">IA</tspan></text>
+</svg>
