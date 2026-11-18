@@ -16,8 +16,11 @@ def render_user_dashboard(user):
     if st.session_state.get(DASHBOARD_MODULE_KEY) not in modules:
         st.session_state[DASHBOARD_MODULE_KEY] = keys[0]
 
-    role = REGISTRATION_ROLE_LABELS.get(user.get("registration_type"), "Miembro")
-    plan = get_publishing_status(user["id"])["plan"]
+    if user.get("associate"):
+        role, plan = "Asociado institucional", None
+    else:
+        role = REGISTRATION_ROLE_LABELS.get(user.get("registration_type"), "Miembro")
+        plan = get_publishing_status(user["id"])["plan"]
     render_sidebar_header(user, role, plan.title() if plan else None)
 
     with st.sidebar:
@@ -31,6 +34,6 @@ def render_user_dashboard(user):
     render_sidebar_logout()
 
     module = modules[selected]
-    if selected != "home":
+    if selected not in ("home", "associate_home"):
         page_header(module.icon, module.label)
     module.render(user)

@@ -164,6 +164,17 @@ def get_authenticated_user():
             else None
         )
 
+        associate = connection.execute(
+            """
+            SELECT o.id, o.name
+            FROM institution_associates ia
+            JOIN organizations o ON o.id = ia.organization_id
+            WHERE ia.user_id = ? AND o.status = 'active'
+            """,
+            (user_id,),
+        ).fetchone()
+        user_data["associate"] = dict(associate) if associate else None
+
         # The dashboard is decided by the account, never by a selector.
         user_data["dashboard"] = (
             "admin" if user_data["admin_roles"] else "user"

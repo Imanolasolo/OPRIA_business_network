@@ -1208,6 +1208,22 @@ CREATE TABLE IF NOT EXISTS showcase_offers (
 CREATE INDEX IF NOT EXISTS idx_showcase_offers_status
 ON showcase_offers(status, created_at);
 
+-- Institution associates: accounts created by an institution (its CRM) whose
+-- access is granted by OPRIA through users.status ('pending' until approved).
+CREATE TABLE IF NOT EXISTS institution_associates (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL UNIQUE,
+    organization_id TEXT NOT NULL,
+    created_by TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE,
+    FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_institution_associates_org
+ON institution_associates(organization_id);
+
 
 -- =========================================================
 -- END OF SCHEMA

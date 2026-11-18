@@ -4,6 +4,7 @@ from modules.components.cards import stat_card
 from modules.components.sidebar import render_sidebar_header, render_sidebar_logout
 from modules.components.theme import page_header
 from modules.admin.showcase import render_admin_showcase
+from database_operations.associates import list_pending_associates
 from database_operations.challenges import (
     close_challenge,
     confirm_selection_as_opria,
@@ -285,15 +286,22 @@ def render_admin_dashboard(user):
                     st.rerun()
         st.subheader("Solicitudes de acceso")
         pending = list_pending_users(user["id"])
+        associate_orgs = list_pending_associates(user["id"])
         if not pending:
             st.info("No hay accesos pendientes.")
         for applicant in pending:
             with st.container(border=True):
                 st.markdown(f"**{applicant['full_name']}** · {applicant['email']}")
-                st.caption(
-                    f"Membresía solicitada: {applicant.get('requested_plan') or '—'}"
-                    f" · {applicant['created_at']}"
-                )
+                if applicant["id"] in associate_orgs:
+                    st.caption(
+                        f"Asociado de {associate_orgs[applicant['id']]}"
+                        f" · {applicant['created_at']}"
+                    )
+                else:
+                    st.caption(
+                        f"Membresía solicitada: {applicant.get('requested_plan') or '—'}"
+                        f" · {applicant['created_at']}"
+                    )
                 approve_col, reject_col = st.columns(2)
                 if approve_col.button(
                     "Aprobar acceso", key=f"approve_user_{applicant['id']}",
