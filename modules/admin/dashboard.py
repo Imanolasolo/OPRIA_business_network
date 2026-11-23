@@ -3,6 +3,7 @@ import streamlit as st
 from modules.components.cards import stat_card
 from modules.components.sidebar import render_sidebar_header, render_sidebar_logout
 from modules.components.theme import page_header
+from translations import t
 from modules.admin.showcase import render_admin_showcase
 from database_operations.associates import list_pending_associates
 from database_operations.challenges import (
@@ -46,7 +47,7 @@ def render_admin_dashboard(user):
     if not user.get("admin_roles"):
         st.error("Acceso restringido a administradores OPRIA.")
         return
-    render_sidebar_header(user, "Administrador", ", ".join(user["admin_roles"]).title())
+    render_sidebar_header(user, t("dashboard.administrator"), ", ".join(user["admin_roles"]).title())
     with st.sidebar:
         st.caption("Panel de administración OPRIA. Para ver el panel de usuario necesitas una cuenta de usuario.")
     render_sidebar_logout()

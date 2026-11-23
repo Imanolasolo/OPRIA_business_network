@@ -1,26 +1,21 @@
 import streamlit as st
 
 from database_operations.showcase import CATEGORIES, list_public_offers
+from translations import t
 
 
 def render_showcase():
-    st.markdown(
-        "**Ideas, conocimientos y soluciones creadas por OPRIA.**\n\n"
-        "Descubre webinars, ebooks, aplicaciones y servicios, gratuitos o de pago."
-    )
-    st.caption(
-        "Estas ofertas son públicas. El acceso y los pagos se coordinan "
-        "con el responsable de cada oferta; no se procesan en la plataforma."
-    )
+    st.markdown(t("showcase.intro"))
+    st.caption(t("showcase.caption"))
     offers = list_public_offers()
     if not offers:
-        st.info("Aún no hay ofertas públicas en el Escaparate.")
+        st.info(t("showcase.empty"))
         return
     for offer in offers:
         with st.container(border=True):
             st.markdown(f"**{offer['title']}**")
             price = (
-                "Gratis" if offer["pricing"] == "free"
+                t("showcase.free") if offer["pricing"] == "free"
                 else f"{offer['price_cents'] // 100}.{offer['price_cents'] % 100:02d} "
                      f"{offer['currency']}"
             )
@@ -29,4 +24,4 @@ def render_showcase():
             if offer["instructions"]:
                 st.write(offer["instructions"])
             if offer["access_url"]:
-                st.link_button("Más información o acceso", offer["access_url"])
+                st.link_button(t("showcase.access"), offer["access_url"])

@@ -8,6 +8,7 @@ from database_operations.notifications import (
     build_request_whatsapp_url,
     request_access,
 )
+from translations import t
 
 
 def render_publish_gate(user, key):
@@ -17,21 +18,18 @@ def render_publish_gate(user, key):
         return True
     role = REGISTRATION_ROLE_LABELS.get(user.get("registration_type"), "miembro")
     if status["eligible"]:
-        st.info("Para publicar necesitas el permiso de OPRIA. Lo coordinamos por WhatsApp.")
+        st.info(t("publish.permission"))
         kind = PUBLISH_REQUEST
-        label = "Solicitar permiso para publicar"
+        label = t("publish.request")
     else:
-        st.info(
-            "Tu tipo de cuenta es de consulta. Si quieres acceder a contenido "
-            "de pago, lo coordinamos por WhatsApp."
-        )
+        st.info(t("publish.read_only"))
         kind = PAID_REQUEST
-        label = "Solicitar acceso a contenido de pago"
+        label = t("publish.paid")
     if st.button(label, key=f"{key}_request"):
         try:
             request_access(user["id"], kind)
-            st.success("Solicitud enviada al admin. Continúa la conversación por WhatsApp.")
+            st.success(t("publish.sent"))
         except PermissionError as error:
             st.warning(str(error))
-    st.link_button("Abrir WhatsApp", build_request_whatsapp_url(kind, role))
+    st.link_button(t("publish.open"), build_request_whatsapp_url(kind, role))
     return False

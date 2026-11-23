@@ -47,6 +47,62 @@ class BootstrapTests(unittest.TestCase):
                 "SELECT role FROM user_admin_roles WHERE user_id = ?", (user["id"],)
             ).fetchone()["role"], "superadmin")
 
+    def test_language_buttons_work_across_public_views_and_admin(self):
+        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "main.py"))
+        app.secrets["BOOTSTRAP_ADMIN_EMAIL"] = "admin@example.test"
+        app.secrets["BOOTSTRAP_ADMIN_PASSWORD"] = "test-password-123"
+        app.run(timeout=30)
+        self.assertFalse(app.exception)
+        self.assertIn("Únete", [button.label for button in app.button])
+
+        app.button(key="public_language_en").click().run(timeout=30)
+        self.assertFalse(app.exception)
+        self.assertEqual(app.session_state["language"], "en")
+        self.assertIn("Join us", [button.label for button in app.button])
+        self.assertIn("#### What you can do on the platform", [item.value for item in app.markdown])
+
+        next(button for button in app.button if button.label == "Log in").click().run(timeout=30)
+        self.assertFalse(app.exception)
+        self.assertEqual(app.session_state["language"], "en")
+        self.assertIn("Email address", [field.label for field in app.text_input])
+        app.text_input(key="login_email").input("admin@example.test")
+        app.text_input(key="login_password").input("test-password-123")
+        next(button for button in app.button if button.label == "Sign in").click().run(timeout=30)
+        self.assertFalse(app.exception)
+        self.assertIn("Log out", [button.label for button in app.button])
+        app.button(key="sidebar_language_es").click().run(timeout=30)
+        self.assertFalse(app.exception)
+        self.assertEqual(app.session_state["language"], "es")
+        self.assertIn("Cerrar sesión", [button.label for button in app.button])
+
+    def test_registration_language_and_member_dashboard(self):
+        from modules.auth.register import register_user
+
+        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "main.py"))
+        app.run(timeout=30)
+        next(button for button in app.button if button.label == "Únete").click().run(timeout=30)
+        self.assertIn("Nombre completo", [field.label for field in app.text_input])
+        app.button(key="public_language_en").click().run(timeout=30)
+        self.assertFalse(app.exception)
+        self.assertIn("Full name", [field.label for field in app.text_input])
+        self.assertIn("Registration type", [field.label for field in app.radio])
+
+        success, message = register_user(
+            "Test Member", "member@example.test", "test-password-123",
+            "test-password-123", "individual",
+        )
+        self.assertTrue(success, message)
+        with db.database_connection() as connection:
+            connection.execute("UPDATE users SET status = 'active' WHERE email = ?", ("member@example.test",))
+        next(button for button in app.button if button.label == "Log in").click().run(timeout=30)
+        app.text_input(key="login_email").input("member@example.test")
+        app.text_input(key="login_password").input("test-password-123")
+        next(button for button in app.button if button.label == "Sign in").click().run(timeout=30)
+        self.assertFalse(app.exception)
+        self.assertEqual(app.session_state["language"], "en")
+        self.assertIn("Log out", [button.label for button in app.button])
+        self.assertTrue(any("Hello, Test" in item.value for item in app.markdown))
+
     def test_environment_fallback_and_existing_password_is_preserved(self):
         db.initialize_database()
         with patch.dict(os.environ, {

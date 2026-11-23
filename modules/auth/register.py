@@ -12,6 +12,7 @@ from database_operations.notifications import (
     build_whatsapp_url,
     notify_admins_of_registration,
 )
+from translations import t
 
 
 EMAIL_PATTERN = re.compile(
@@ -276,66 +277,88 @@ def register_user(
     )
 
 
+def localized_registration_message(message):
+    messages = {
+        "Enter a password.": "auth.enter_password",
+        f"Password must contain at least {PASSWORD_MIN_LENGTH} characters.": "auth.short_password",
+        "Password cannot exceed 72 UTF-8 bytes.": "auth.long_password",
+        "Passwords do not match.": "auth.password_mismatch",
+        "Enter your full name.": "auth.enter_name",
+        "Enter a valid email address.": "auth.invalid_email",
+        "Invalid registration type.": "auth.invalid_registration",
+        "Enter the organization name.": "auth.enter_organization",
+        "Invalid organization type.": "auth.invalid_organization",
+        "An account with this email already exists.": "auth.duplicate",
+        "The requested membership plan is unavailable.": "auth.plan_unavailable",
+        "Business organization plan is unavailable.": "auth.business_plan_unavailable",
+        "Registration could not be completed.": "auth.registration_error",
+        "A database error occurred during registration.": "auth.database_error",
+        "Registration submitted. OPRIA will review your account before access is activated.": "auth.registration_success",
+    }
+    return t(messages[message], length=PASSWORD_MIN_LENGTH)
+
+
 def render_register():
-    st.markdown("### :red[:material/person_add:] Crear cuenta")
+    st.markdown(f"### :red[:material/person_add:] {t('auth.create')}")
 
     registration_labels = {
-        "Individual Member": "individual",
-        "Business Partner": "business",
-        "Organization": "organization",
+        "individual": "Individual Member",
+        "business": "Business Partner",
+        "organization": "Organization",
+    }
+    displayed_registration_labels = {
+        value: t(f"auth.{value}") for value in registration_labels
     }
 
-    selected_label = st.radio(
-        "Registration type",
-        list(registration_labels.keys()),
+    registration_type = st.radio(
+        t("auth.type"),
+        list(registration_labels),
+        format_func=displayed_registration_labels.__getitem__,
+        key="registration_type",
     )
-
-    registration_type = registration_labels[selected_label]
 
     organization_name = ""
     organization_type = "company"
 
     if registration_type == "individual":
-        st.info("Apply for an individual Base membership.")
+        st.info(t("auth.individual_info"))
 
     elif registration_type == "business":
-        st.info("Apply for an individual Business Partner membership.")
+        st.info(t("auth.business_info"))
 
     else:
-        st.info(
-            "Register a company or institution. "
-            "Founding Organization status requires separate approval."
-        )
+        st.info(t("auth.organization_info"))
 
     with st.form("registration_form"):
 
-        full_name = st.text_input("Full name")
-        email = st.text_input("Email address")
+        full_name = st.text_input(t("auth.full_name"), key="registration_full_name")
+        email = st.text_input(t("auth.email"), key="registration_email")
 
         if registration_type == "organization":
-            organization_name = st.text_input("Organization name")
+            organization_name = st.text_input(t("auth.organization_name"), key="registration_org_name")
 
+            organization_types = [
+                "company", "chamber", "university", "association", "institution", "other",
+            ]
+            organization_type_labels = {
+                value: t(f"auth.{value}") for value in organization_types
+            }
             organization_type = st.selectbox(
-                "Organization type",
-                [
-                    "company",
-                    "chamber",
-                    "university",
-                    "association",
-                    "institution",
-                    "other",
-                ],
+                t("auth.organization_type"),
+                organization_types,
+                format_func=organization_type_labels.__getitem__,
+                key="registration_org_type",
             )
 
-        password = st.text_input("Password", type="password")
-        confirmation = st.text_input("Confirm password", type="password")
+        password = st.text_input(t("auth.password"), type="password", key="registration_password")
+        confirmation = st.text_input(t("auth.confirm"), type="password", key="registration_confirmation")
 
         accepted = st.checkbox(
-            "I accept the registration terms and privacy policy."
+            t("auth.terms"), key="registration_terms"
         )
 
         submitted = st.form_submit_button(
-            "Create account",
+            t("auth.create"),
             use_container_width=True,
             type="primary",
         )
@@ -343,7 +366,7 @@ def render_register():
         if submitted:
 
             if not accepted:
-                st.warning("You must accept the terms to continue.")
+                st.warning(t("auth.terms_required"))
             else:
                 success, message = register_user(
                     full_name=full_name,
@@ -356,18 +379,18 @@ def render_register():
                 )
 
                 if success:
-                    st.success(message)
+                    st.success(localized_registration_message(message))
                     st.session_state["registration_whatsapp_url"] = build_whatsapp_url(
-                        selected_label
+                        registration_labels[registration_type]
                     )
                 else:
-                    st.error(message)
+                    st.error(localized_registration_message(message))
 
     whatsapp_url = st.session_state.get("registration_whatsapp_url")
     if whatsapp_url:
-        st.info("Último paso: envía tu solicitud a OPRIA por WhatsApp para que la acepten.")
+        st.info(t("auth.last_step"))
         st.link_button(
-            "Solicitar aceptación por WhatsApp",
+            t("auth.whatsapp"),
             whatsapp_url,
             icon=":material/chat:",
             type="primary",
@@ -376,10 +399,10 @@ def render_register():
 
     st.divider()
 
-    if st.button("Already registered? Sign in"):
+    if st.button(t("auth.already")):
         st.session_state["current_view"] = "login"
         st.rerun()
 
-    if st.button("Back to home"):
+    if st.button(t("auth.back_home")):
         st.session_state["current_view"] = "landing"
         st.rerun()

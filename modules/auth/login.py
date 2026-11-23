@@ -13,6 +13,7 @@ from config import MAX_LOGIN_ATTEMPTS
 from database_operations.notifications import REGISTRATION_ROLE_LABELS, build_whatsapp_url
 from database.connection import get_connection
 from modules.auth.session import login_user
+from translations import t
 
 
 ATTEMPT_KEY = "login_attempts"
@@ -90,37 +91,35 @@ def reset_login_attempts():
 def process_login(email, password):
 
     if st.session_state.get(BLOCKED_KEY, False):
-        st.error(
-            "Too many unsuccessful attempts in this session. "
-            "Please try again later."
-        )
+        st.error(t("auth.blocked"))
         return
 
     success, user, error = authenticate_user(email, password)
 
     if not success:
         register_failed_attempt()
-        st.error(error)
+        errors = {
+            "Invalid email or password.": "auth.invalid_credentials",
+            "Unable to authenticate. Please try again.": "auth.authenticate_error",
+        }
+        st.error(t(errors[error]))
         return
 
     reset_login_attempts()
 
     if user["status"] == "suspended":
-        st.error("Your account has been suspended. Contact OPRIA support.")
+        st.error(t("auth.suspended"))
         return
 
     if user["status"] == "rejected":
-        st.error("Your registration was rejected. Contact OPRIA support.")
+        st.error(t("auth.rejected"))
         return
 
     if user["status"] != "active":
-        st.info(
-            "Tu cuenta está pendiente de aprobación. Para que OPRIA la acepte, "
-            "escríbenos por WhatsApp."
-        )
+        st.info(t("auth.pending"))
         label = REGISTRATION_ROLE_LABELS.get(user.get("registration_type"), "miembro")
         st.link_button(
-            "Solicitar aceptación por WhatsApp",
+            t("auth.whatsapp"),
             build_whatsapp_url(label),
             icon=":material/chat:",
             type="primary",
@@ -142,7 +141,7 @@ def process_login(email, password):
         connection.commit()
 
     except sqlite3.Error:
-        st.error("Unable to complete login. Please try again.")
+        st.error(t("auth.login_error"))
         return
 
     finally:
@@ -156,22 +155,24 @@ def process_login(email, password):
 
 def render_login():
 
-    st.markdown("### :red[:material/login:] Iniciar sesión")
+    st.markdown(f"### :red[:material/login:] {t('auth.signin')}")
 
     with st.form("login_form"):
 
         email = st.text_input(
-            "Email address",
+            t("auth.email"),
             placeholder="you@company.com",
+            key="login_email",
         )
 
         password = st.text_input(
-            "Password",
+            t("auth.password"),
             type="password",
+            key="login_password",
         )
 
         submitted = st.form_submit_button(
-            "Sign in",
+            t("auth.signin"),
             use_container_width=True,
             type="primary",
         )
@@ -184,11 +185,11 @@ def render_login():
     col1, col2 = st.columns(2)
 
     with col1:
-        if st.button("Create an account", use_container_width=True):
+        if st.button(t("auth.create"), use_container_width=True):
             st.session_state["current_view"] = "register"
             st.rerun()
 
     with col2:
-        if st.button("Back to home", use_container_width=True):
+        if st.button(t("auth.back_home"), use_container_width=True):
             st.session_state["current_view"] = "landing"
             st.rerun()

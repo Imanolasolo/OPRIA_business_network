@@ -36,6 +36,15 @@ Los PDF informativos de la portada se encuentran en `pdfs/`. Para actualizar
 uno, sustituye el archivo conservando su nombre y distribuye esa carpeta junto
 con la aplicación.
 
+## Idioma
+
+Los botones **ES / EN** de la navegación pública y de la barra lateral
+permiten cambiar el idioma durante la sesión. La portada, el acceso, el
+registro, la navegación y algunas secciones del panel de usuario están
+disponibles en ambos idiomas; otras secciones de usuario y administración
+todavía están pendientes de traducir. Los contenidos publicados por usuarios
+y los PDF se muestran en su idioma original.
+
 ## Ejecución local
 
 Desde esta carpeta:

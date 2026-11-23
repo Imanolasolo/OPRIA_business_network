@@ -5,6 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import streamlit as st
+from translations import t
 
 ASSETS_DIR = Path(__file__).resolve().parents[2] / "assets"
 LOGO_PATH = ASSETS_DIR / "logo.svg"
@@ -44,7 +45,7 @@ def render_hero(title_html, subtitle, video_url=None):
                 )
             with video_col:
                 st.video(video_url)
-                st.caption("Conoce OPRIA en video")
+                st.caption(t("landing.video"))
         return
     st.markdown(
         f"""

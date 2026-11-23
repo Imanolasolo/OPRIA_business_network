@@ -5,6 +5,7 @@ import streamlit as st
 
 from modules.components.theme import render_hero
 from modules.components.showcase import render_showcase
+from translations import DEFAULT_LANGUAGE, t
 
 logger = logging.getLogger(__name__)
 PDFS_DIR = Path(__file__).resolve().parents[2] / "pdfs"
@@ -67,6 +68,76 @@ TOPICS = (
      "Proyectos_con_OPRIA_OPRIA_business_network.pdf"),
 )
 
+ENGLISH_TOPICS = {
+    "work": (
+        "Opportunities",
+        "A place to find and offer business opportunities within the network.\n\n"
+        "- Publish collaboration, partnership, service or investment **opportunities**.\n"
+        "- Specify the **capabilities** you need and your intended audience.\n"
+        "- Choose the **visibility**: public, members, partners or executive.\n"
+        "- OPRIA **reviews** each post before publication to maintain network quality.",
+    ),
+    "emoji_events": (
+        "Challenges",
+        "Real business problems the community helps solve.\n\n"
+        "- An organization or partner presents a specific **challenge**, its needs and deadline.\n"
+        "- Members and organizations with the right capabilities can **propose solutions**.\n"
+        "- OPRIA moderates and supports the process so proposals reach the right people.",
+    ),
+    "diversity_3": (
+        "Relationships",
+        "Purposeful professional connections, not a mass directory.\n\n"
+        "- Explore the **directory** by industry, specialty or country.\n"
+        "- **Request a connection** and share your contact details only when you choose.\n"
+        "- Join **events and webinars** to meet other members.\n"
+        "- Guidance is **personal**: we talk with you on WhatsApp to understand your needs.",
+    ),
+    "rocket_launch": (
+        "Projects with OPRIA",
+        "Work with the OPRIA team to put an idea into practice.\n\n"
+        "- **Business guidance** to define the scope, partners and next steps.\n"
+        "- Access to network **content and services**, free or paid depending on your membership.\n"
+        "- Support turning an opportunity or challenge into a **joint project**.\n"
+        "- Everything is coordinated directly with OPRIA after an initial WhatsApp conversation.",
+    ),
+}
+
+ENGLISH_ROLES = {
+    "person": (
+        "Individual Member",
+        "**Your next contact could open up new perspectives.**\n\n"
+        "Discover people, ideas and opportunities aligned with your professional interests.\n\n"
+        "- Explore the network and request connections at your own pace.\n"
+        "- Browse opportunities, challenges and events available to your membership.\n"
+        "- Share your contact details when you decide.\n\n"
+        "Access to paid content is coordinated with OPRIA.",
+    ),
+    "handshake": (
+        "Business Partner",
+        "**Connect your capabilities with new opportunities.**\n\n"
+        "As a business partner, connect with professionals and organizations looking to "
+        "collaborate, share ideas and tackle challenges.\n\n"
+        "- Discover opportunities and submit proposals to available challenges.\n"
+        "- Grow your network with connections relevant to your business.\n"
+        "- With OPRIA's permission, publish opportunities and events to promote your initiatives.",
+    ),
+    "apartment": (
+        "Organization",
+        "**Take your organization's ambitions further, together.**\n\n"
+        "Find connections and capabilities that can help your team explore new business possibilities.\n\n"
+        "- Represent your organization and manage your team according to your permissions.\n"
+        "- Discover opportunities and submit proposals to available challenges.\n"
+        "- With OPRIA's permission, share your organization's opportunities, challenges and events.",
+    ),
+}
+
+
+def localized_item(item, translations):
+    icon, title, text, filename = item
+    if st.session_state.get("language", DEFAULT_LANGUAGE) == "en":
+        title, text = translations[icon]
+    return icon, title, text, filename
+
 
 def render_pdf_download(title, filename):
     path = PDFS_DIR / filename
@@ -74,11 +145,11 @@ def render_pdf_download(title, filename):
         pdf = path.read_bytes()
     except OSError:
         logger.exception("No se pudo leer el PDF de %s: %s", title, path)
-        st.error(f"No se pudo cargar el PDF de {title}. Inténtalo más tarde.")
+        st.error(t("landing.pdf_error", title=title))
         return
 
     st.download_button(
-        label=f"Descargar PDF de {title}",
+        label=t("landing.download", title=title),
         data=pdf,
         file_name=filename,
         mime="application/pdf",
@@ -88,29 +159,26 @@ def render_pdf_download(title, filename):
 
 def render_landing():
     render_hero(
-        "Conexiones, oportunidades y <span>negocios</span>",
-        "Aquí los negocios empiezan con las personas adecuadas. Descubre oportunidades, "
-        "resuelve desafíos reales y construye alianzas de confianza con profesionales y "
-        "organizaciones que comparten tu ambición, con el respaldo y la asesoría cercana de OPRIA.",
+        t("landing.hero.title"),
+        t("landing.hero.subtitle"),
         video_url="https://youtu.be/PTXg3nBTNIQ",
     )
 
-    st.markdown("#### Qué puedes hacer en la plataforma")
-    for icon, title, text, filename in TOPICS:
+    st.markdown(f"#### {t('landing.topics')}")
+    for item in TOPICS:
+        icon, title, text, filename = localized_item(item, ENGLISH_TOPICS)
         with st.expander(title, icon=f":material/{icon}:"):
             st.markdown(text)
             render_pdf_download(title, filename)
 
-    with st.expander("Escaparate", icon=":material/storefront:"):
+    with st.expander(t("landing.showcase"), icon=":material/storefront:"):
         render_showcase()
 
-    st.markdown("#### Elige cómo quieres participar")
-    for col, (icon, title, text, filename) in zip(st.columns(3), ROLES):
+    st.markdown(f"#### {t('landing.roles')}")
+    for col, item in zip(st.columns(3), ROLES):
+        icon, title, text, filename = localized_item(item, ENGLISH_ROLES)
         with col, st.expander(title, icon=f":material/{icon}:"):
             st.markdown(text)
             render_pdf_download(title, filename)
 
-    st.caption(
-        ":material/lock: Los perfiles y datos de contacto tienen controles de privacidad; "
-        "las publicaciones se revisan antes de su difusión."
-    )
+    st.caption(t("landing.privacy"))

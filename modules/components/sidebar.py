@@ -2,6 +2,7 @@ import streamlit as st
 
 from modules.auth.session import clear_authentication_session
 from modules.components.cards import chips
+from translations import render_language_buttons, t
 
 
 def render_sidebar_header(user, role_label, plan=None):
@@ -16,8 +17,9 @@ def render_sidebar_header(user, role_label, plan=None):
 def render_sidebar_logout():
     with st.sidebar:
         st.divider()
+        render_language_buttons("sidebar")
         # Callbacks run before the script, so the widget-bound state can be reset.
         st.button(
-            "Cerrar sesión", icon=":material/logout:", use_container_width=True,
+            t("navigation.logout"), icon=":material/logout:", use_container_width=True,
             on_click=clear_authentication_session,
         )
