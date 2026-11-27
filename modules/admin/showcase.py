@@ -65,8 +65,15 @@ def _form(admin_id, offer=None):
 
 def render_admin_showcase(user):
     st.subheader("Escaparate")
-    if st.session_state.pop("showcase_saved", False):
+    
+    # Initialize session flag for showcase if not present
+    if "showcase_saved" not in st.session_state:
+        st.session_state.showcase_saved = False
+    
+    if st.session_state.showcase_saved:
         st.success("Oferta guardada.")
+        st.session_state.showcase_saved = False
+    
     st.caption(
         "Las ofertas publicadas por OPRIA son visibles para todos. "
         "Los borradores solo son visibles en administración."
