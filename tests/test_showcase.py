@@ -102,15 +102,21 @@ class ShowcaseTests(unittest.TestCase):
         self.assertEqual(list_public_offers()[0]["title"], "Webinar público")
         self.assertEqual(list_admin_offers("admin")[0]["status"], "published")
 
+        other_offer = dict(self.offer, title="Otro proyecto", status="published")
+        other_offer_id = save_offer("admin", other_offer)
         public = AppTest.from_string(
             "from modules.components.showcase import render_showcase\nrender_showcase()"
         ).run()
         self.assertFalse(public.exception)
-        self.assertTrue(any("Webinar público" in item.value for item in public.markdown))
+        self.assertEqual(
+            {item.label for item in public.expander},
+            {"Webinar público", "Otro proyecto"},
+        )
 
         admin.selectbox[5].set_value("draft")
         admin.button[1].click().run()
         self.assertFalse(admin.exception)
+        save_offer("admin", dict(other_offer, status="draft"), other_offer_id)
         self.assertEqual(list_public_offers(), [])
         self.assertEqual(list_admin_offers("admin")[0]["status"], "draft")
         public.run()

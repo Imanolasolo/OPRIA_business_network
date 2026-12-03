@@ -12,8 +12,7 @@ def render_showcase():
         st.info(t("showcase.empty"))
         return
     for offer in offers:
-        with st.container(border=True):
-            st.markdown(f"**{offer['title']}**")
+        with st.expander(offer["title"]):
             price = (
                 t("showcase.free") if offer["pricing"] == "free"
                 else f"{offer['price_cents'] // 100}.{offer['price_cents'] % 100:02d} "
