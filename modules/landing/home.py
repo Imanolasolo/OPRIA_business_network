@@ -140,21 +140,46 @@ def localized_item(item, translations):
 
 
 def render_pdf_download(title, filename):
-    path = PDFS_DIR / filename
-    try:
-        pdf = path.read_bytes()
-    except OSError:
-        logger.exception("No se pudo leer el PDF de %s: %s", title, path)
-        st.error(t("landing.pdf_error", title=title))
-        return
-
-    st.download_button(
-        label=t("landing.download", title=title),
-        data=pdf,
-        file_name=filename,
-        mime="application/pdf",
-        key=f"download_{filename}",
+    english_filename = f"{Path(filename).stem}_EN{Path(filename).suffix}"
+    downloads = (
+        (
+            "spanish",
+            filename,
+            t("landing.pdf.language.spanish"),
+            t("landing.download.spanish"),
+        ),
+        (
+            "english",
+            english_filename,
+            t("landing.pdf.language.english"),
+            t("landing.download.english"),
+        ),
     )
+    for column, (language, download_filename, language_name, label) in zip(
+        st.columns(2), downloads
+    ):
+        path = PDFS_DIR / download_filename
+        try:
+            pdf = path.read_bytes()
+        except OSError:
+            logger.exception("No se pudo leer el PDF de %s: %s", title, path)
+            column.error(
+                t(
+                    "landing.pdf_error",
+                    title=title,
+                    language=language_name,
+                )
+            )
+            continue
+
+        with column:
+            st.download_button(
+                label=label,
+                data=pdf,
+                file_name=download_filename,
+                mime="application/pdf",
+                key=f"download_{filename}_{language}",
+            )
 
 
 def render_landing():

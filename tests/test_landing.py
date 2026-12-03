@@ -77,7 +77,7 @@ class LandingPdfTests(unittest.TestCase):
         ):
             home.render_landing()
 
-        self.assertEqual(streamlit.download_button.call_count, len(expected))
+        self.assertEqual(streamlit.download_button.call_count, len(expected) * 2)
         self.assertEqual(
             streamlit.expander.call_args_list,
             [
@@ -88,30 +88,56 @@ class LandingPdfTests(unittest.TestCase):
                 for icon, title, _, _ in home.ROLES
             ],
         )
-        for actual, (title, filename) in zip(
-            streamlit.download_button.call_args_list, expected.items()
+        downloads = [
+            (
+                title,
+                source_filename,
+                download_filename,
+                language,
+                label,
+            )
+            for title, source_filename in expected.items()
+            for language, download_filename, label in (
+                (
+                    "spanish",
+                    source_filename,
+                    "Descargar PDF en español",
+                ),
+                (
+                    "english",
+                    f"{source_filename[:-4]}_EN.pdf",
+                    "Descargar PDF en inglés",
+                ),
+            )
+        ]
+        for actual, (_, source_filename, filename, language, label) in zip(
+            streamlit.download_button.call_args_list,
+            downloads,
         ):
             pdf = (home.PDFS_DIR / filename).read_bytes()
             self.assertTrue(pdf.startswith(b"%PDF-"))
             self.assertEqual(
                 actual,
                 call(
-                    label=f"Descargar PDF de {title}",
+                    label=label,
                     data=pdf,
                     file_name=filename,
                     mime="application/pdf",
-                    key=f"download_{filename}",
+                    key=f"download_{source_filename}_{language}",
                 ),
             )
 
     def test_missing_pdf_reports_error_without_rendering_download(self):
         streamlit = MagicMock()
+        columns = [MagicMock(), MagicMock()]
+        streamlit.columns.return_value = columns
         with patch.object(home, "st", streamlit), self.assertLogs(
             home.logger, level="ERROR"
-        ):
+        ) as logs:
             home.render_pdf_download("Oportunidades", "missing.pdf")
 
-        streamlit.error.assert_called_once()
+        self.assertEqual(len(logs.records), 2)
+        self.assertTrue(all(column.error.called for column in columns))
         streamlit.download_button.assert_not_called()
 
 
