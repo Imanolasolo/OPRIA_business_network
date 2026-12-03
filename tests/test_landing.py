@@ -8,7 +8,7 @@ from modules.landing import home
 class LandingHeroTests(unittest.TestCase):
     def test_video_is_only_added_when_requested(self):
         streamlit = MagicMock()
-        streamlit.columns.return_value = [MagicMock(), MagicMock()]
+        streamlit.columns.return_value = [MagicMock(), MagicMock(), MagicMock()]
         with patch.object(theme, "st", streamlit), patch.object(
             theme, "logo_data_uri", return_value="logo"
         ):
@@ -18,13 +18,23 @@ class LandingHeroTests(unittest.TestCase):
             theme.render_hero(
                 "Conoce OPRIA", "Descubre la red.",
                 video_url="https://youtu.be/PTXg3nBTNIQ",
+                english_video_url="https://www.youtube.com/watch?v=HeUK4_riSgo",
             )
             landing_html = streamlit.markdown.call_args.args[0]
 
         self.assertIn("Bienvenido", auth_html)
         self.assertIn("Conoce OPRIA", landing_html)
-        streamlit.video.assert_called_once_with("https://youtu.be/PTXg3nBTNIQ")
-        streamlit.caption.assert_called_once_with("Conoce OPRIA en video")
+        self.assertEqual(
+            streamlit.video.call_args_list,
+            [
+                call("https://youtu.be/PTXg3nBTNIQ"),
+                call("https://www.youtube.com/watch?v=HeUK4_riSgo"),
+            ],
+        )
+        self.assertEqual(
+            streamlit.caption.call_args_list,
+            [call("Conoce OPRIA en español"), call("Conoce OPRIA en inglés")],
+        )
 
     def test_landing_passes_the_video_to_the_hero(self):
         streamlit = MagicMock()
@@ -37,7 +47,13 @@ class LandingHeroTests(unittest.TestCase):
         ):
             home.render_landing()
 
-        self.assertEqual(render_hero.call_args.kwargs["video_url"], "https://youtu.be/PTXg3nBTNIQ")
+        self.assertEqual(
+            render_hero.call_args.kwargs["video_url"], "https://youtu.be/PTXg3nBTNIQ"
+        )
+        self.assertEqual(
+            render_hero.call_args.kwargs["english_video_url"],
+            "https://www.youtube.com/watch?v=HeUK4_riSgo",
+        )
 
 
 class LandingPdfTests(unittest.TestCase):

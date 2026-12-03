@@ -162,6 +162,7 @@ def render_landing():
         t("landing.hero.title"),
         t("landing.hero.subtitle"),
         video_url="https://youtu.be/PTXg3nBTNIQ",
+        english_video_url="https://www.youtube.com/watch?v=HeUK4_riSgo",
     )
 
     st.markdown(f"#### {t('landing.topics')}")

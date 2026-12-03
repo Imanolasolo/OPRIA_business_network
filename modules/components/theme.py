@@ -28,10 +28,17 @@ def apply_theme():
     st.markdown(f"<style>{_read_text(CSS_PATH)}</style>", unsafe_allow_html=True)
 
 
-def render_hero(title_html, subtitle, video_url=None):
+def render_hero(title_html, subtitle, video_url=None, english_video_url=None):
     if video_url:
         with st.container(key="landing_hero"):
-            text_col, video_col = st.columns([2, 1], vertical_alignment="center")
+            if english_video_url:
+                text_col, video_col, english_video_col = st.columns(
+                    [2, 1, 1], vertical_alignment="center"
+                )
+            else:
+                text_col, video_col = st.columns(
+                    [2, 1], vertical_alignment="center"
+                )
             with text_col:
                 st.markdown(
                     f"""
@@ -46,6 +53,10 @@ def render_hero(title_html, subtitle, video_url=None):
             with video_col:
                 st.video(video_url)
                 st.caption(t("landing.video"))
+            if english_video_url:
+                with english_video_col:
+                    st.video(english_video_url)
+                    st.caption(t("landing.video.english"))
         return
     st.markdown(
         f"""

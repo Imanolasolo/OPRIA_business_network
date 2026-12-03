@@ -33,7 +33,8 @@ TRANSLATIONS = {
             ":material/lock: Los perfiles y datos de contacto tienen controles de privacidad; "
             "las publicaciones se revisan antes de su difusión."
         ),
-        "landing.video": "Conoce OPRIA en video",
+        "landing.video": "Conoce OPRIA en español",
+        "landing.video.english": "Conoce OPRIA en inglés",
         "landing.download": "Descargar PDF de {title}",
         "landing.pdf_error": "No se pudo cargar el PDF de {title}. Inténtalo más tarde.",
         "showcase.intro": "**Ideas, conocimientos y soluciones creadas por OPRIA.**\n\nDescubre webinars, ebooks, aplicaciones y servicios, gratuitos o de pago.",
@@ -129,7 +130,8 @@ TRANSLATIONS = {
         "landing.roles": "Choose how you want to participate",
         "landing.showcase": "Showcase",
         "landing.privacy": ":material/lock: Profiles and contact details have privacy controls; posts are reviewed before publication.",
-        "landing.video": "Discover OPRIA in video",
+        "landing.video": "Discover OPRIA in Spanish",
+        "landing.video.english": "Discover OPRIA in English",
         "landing.download": "Download {title} PDF",
         "landing.pdf_error": "Could not load the PDF for {title}. Please try again later.",
         "showcase.intro": "**Ideas, knowledge and solutions created by OPRIA.**\n\nDiscover webinars, ebooks, applications and services, free or paid.",
